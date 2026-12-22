@@ -661,3 +661,31 @@ describe('works with readonly arrays', () => {
     bar: { foo: [{ baz: 1 }, { baz: 2 }]}
   });
 });
+
+describe('key paths into functions', () => {
+  it('refuses to write into a function reached by a key path', () => {
+    const attacks = [
+      '{"constructor":{"keys":{"$set":"x"}}}',
+      '{"toString":{"call":{"$set":"x"}}}',
+      '{"hasOwnProperty":{"foo":{"$set":1}}}',
+    ];
+    for (const spec of attacks) {
+      expect(() => update({}, JSON.parse(spec))).toThrow(/inside a function/);
+    }
+    expect(() => update([], JSON.parse('{"constructor":{"isArray":{"$set":"x"}}}'))).toThrow(/inside a function/);
+    expect(typeof Object.keys).toBe('function');
+    expect(Object.prototype.hasOwnProperty.call(Object.prototype.toString, 'call')).toBe(false);
+    expect(Object.prototype.hasOwnProperty.call(Object.prototype.hasOwnProperty, 'foo')).toBe(false);
+    expect(typeof Array.isArray).toBe('function');
+  });
+
+  it('still replaces function values and updates inherited data', () => {
+    const fn = () => 1;
+    expect(update({ fn }, { fn: { $set: 'x' } } as any)).toEqual({ fn: 'x' });
+    expect((update({}, { constructor: { $set: 'x' } } as any) as any).constructor).toBe('x');
+    class A {}
+    (A.prototype as any).x = { y: 1 };
+    expect((update(new A(), { x: { y: { $set: 2 } } } as any) as any).x).toEqual({ y: 2 });
+    expect((A.prototype as any).x).toEqual({ y: 1 });
+  });
+});

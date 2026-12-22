@@ -127,6 +127,11 @@ export class Context {
           && !hasOwnProperty.call(object, key)
         ) {
           if (nextObject === object) {
+            invariant(
+              typeof object !== 'function',
+              () => `update(): You provided an invalid spec to update(). The key ` +
+              `${String(key)} is inside a function, which update() cannot copy.`,
+            );
             nextObject = copy(object as any);
           }
           if (type(nextObject) === 'Map') {
