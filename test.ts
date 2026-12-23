@@ -668,6 +668,8 @@ describe('key paths into functions', () => {
       '{"constructor":{"keys":{"$set":"x"}}}',
       '{"toString":{"call":{"$set":"x"}}}',
       '{"hasOwnProperty":{"foo":{"$set":1}}}',
+      '{"constructor":{"$unset":["keys"]}}',
+      '{"constructor":{"$toggle":["keys"]}}',
     ];
     for (const spec of attacks) {
       expect(() => update({}, JSON.parse(spec))).toThrow(/inside a function/);

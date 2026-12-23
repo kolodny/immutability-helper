@@ -52,6 +52,11 @@ function copy<T, U, K, V, X>(
           ? T
           : any,
 ) {
+  invariant(
+    typeof object !== 'function',
+    () => 'update(): You provided an invalid spec to update(). The spec changes ' +
+    'a key inside a function, which update() cannot copy.',
+  );
   return Array.isArray(object)
     ? assign(object.constructor(object.length), object)
     : (type(object) === 'Map')
@@ -127,11 +132,6 @@ export class Context {
           && !hasOwnProperty.call(object, key)
         ) {
           if (nextObject === object) {
-            invariant(
-              typeof object !== 'function',
-              () => `update(): You provided an invalid spec to update(). The key ` +
-              `${String(key)} is inside a function, which update() cannot copy.`,
-            );
             nextObject = copy(object as any);
           }
           if (type(nextObject) === 'Map') {
