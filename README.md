@@ -328,6 +328,26 @@ myContext.extend('$foo', function(value, original) {
 myContext.update(/* args */);
 ```
 
+## Custom equality
+
+By default, `update` compares values with `===`. Set `isEquals` on a `Context`
+to reuse the original object when a replacement is equal by your own rules.
+For example, two different `Date` objects can represent the same instant:
+
+```js
+import { Context } from 'immutability-helper';
+
+const context = new Context();
+context.isEquals = (a, b) =>
+  a === b || (a instanceof Date && b instanceof Date && a.getTime() === b.getTime());
+
+const state = { date: new Date(0) };
+const next = context.update(state, { date: { $set: new Date(0) } });
+console.log(next === state); // true
+```
+
+This comparison applies only to updates made through `context`.
+
 [npm-image]: https://img.shields.io/npm/v/immutability-helper.svg?style=flat-square
 [npm-url]: https://npmjs.org/package/immutability-helper
 [travis-image]: https://img.shields.io/travis/kolodny/immutability-helper.svg?style=flat-square
