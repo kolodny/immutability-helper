@@ -119,6 +119,10 @@ export class Context {
           nextObject = object;
         }
       } else {
+        invariant(
+          object !== null && object !== undefined,
+          () => `update(): Cannot read property "${String(key)}" of ${object}.`,
+        );
         const nextValueForKey =
           type(object) === 'Map'
             ? this.update((object as any as Map<any, any>).get(key), spec[key])
