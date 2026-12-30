@@ -187,6 +187,20 @@ describe('immutability-helper module', () => {
     it('toggles false to true and true to false', () => {
       expect(update({a: false, b: true}, {$toggle: ['a', 'b']})).toEqual({a: true, b: false});
     });
+    it('toggles Set membership in order without changing the original', () => {
+      const original = new Set([1, 2]);
+      const updated = update(original, {$toggle: [2, 3, 4, 4]});
+      expect(updated).toEqual(new Set([1, 3]));
+      expect(original).toEqual(new Set([1, 2]));
+      expect(update(original, {$toggle: []})).toBe(original);
+    });
+    it('uses the identity of Set entries', () => {
+      const first = {};
+      const second = {};
+      const updated = update(new Set([first]), {$toggle: [first, second]});
+      expect(updated.has(first)).toBe(false);
+      expect(updated.has(second)).toBe(true);
+    });
     it('does not mutate the original object', () => {
       const obj = Object.freeze({a: false});
       expect(() => update(obj, {$toggle: ['a']})).not.toThrow();

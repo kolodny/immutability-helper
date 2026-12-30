@@ -36,6 +36,8 @@ declare type MapSpec<K, V, C extends CustomCommands<object>> = {
     [key: string]: Spec<V, C>;
 };
 declare type SetSpec<T> = {
+    $toggle: ReadonlyArray<T>;
+} | {
     $add: ReadonlyArray<T>;
 } | {
     $remove: ReadonlyArray<T>;

@@ -115,8 +115,10 @@ The `$`-prefixed keys are called *commands*. The data structure they are
   the array are applied sequentially, so the order matters. The indices of the
   target may change during the operation.*
   * `{$set: any}` replace the target entirely.
-  * `{$toggle: array of strings}` toggles a list of boolean fields from the
-  target object.
+  * `{$toggle: array}` toggles boolean fields by key on an object. On a
+  `Set`, each value is removed if present or added if absent, in order.
+  For example, `update(new Set([1, 2]), {$toggle: [2, 3]})` returns a new
+  `Set` containing `1` and `3`.
   * `{$unset: array of strings}` remove the list of keys in `array` from the
   target object.
   * `{$merge: object}` merge the keys of `object` with the target.

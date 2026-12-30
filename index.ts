@@ -174,6 +174,17 @@ const defaultCommands = {
     invariantSpecArray(targets, '$toggle');
     const nextObjectCopy = targets.length ? copy(nextObject) : nextObject;
 
+    if (type(nextObject) === 'Set') {
+      targets.forEach((target: any) => {
+        if (nextObjectCopy.has(target)) {
+          nextObjectCopy.delete(target);
+        } else {
+          nextObjectCopy.add(target);
+        }
+      });
+      return nextObjectCopy;
+    }
+
     targets.forEach((target: any) => {
       nextObjectCopy[target] = !nextObject[target];
     });
@@ -360,6 +371,7 @@ type MapSpec<K, V, C extends CustomCommands<object>> =
   | { [key: string]: Spec<V, C> };
 
 type SetSpec<T> =
+  | { $toggle: ReadonlyArray<T> }
   | { $add: ReadonlyArray<T> }
   | { $remove: ReadonlyArray<T> };
 
