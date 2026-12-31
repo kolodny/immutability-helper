@@ -430,6 +430,16 @@ describe('immutability-helper module', () => {
     );
   });
 
+  it('identifies the property being read from a nullish value', () => {
+    const spec = {account: {name: {$set: 'Sam'}}};
+    expect(() => update({account: null}, spec as any)).toThrow(
+      'update(): Cannot read property "name" of null.',
+    );
+    expect(() => update({}, spec as any)).toThrow(
+      'update(): Cannot read property "name" of undefined.',
+    );
+  });
+
   it('should require a plain object spec containing command(s)', () => {
     const specs = [
       null,
